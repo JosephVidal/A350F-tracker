@@ -141,14 +141,20 @@ class AircraftRepository:
 
             return event_id
         
-    def get_all_states(self) -> dict[str, FlightState]:
+    def get_all_states(self) -> dict[str, tuple[FlightState, datetime]]:
         with self.database.connect() as connection:
             rows = connection.execute(
-                "SELECT icao_hex, state FROM aircraft_states"
+                """
+                SELECT icao_hex, state, last_observed_at
+                FROM aircraft_states
+                """
             ).fetchall()
 
         return {
-            row["icao_hex"]: FlightState(row["state"])
+            row["icao_hex"]: (
+                FlightState(row["state"]),
+                datetime.fromisoformat(row["last_observed_at"]),
+            )
             for row in rows
         }
     

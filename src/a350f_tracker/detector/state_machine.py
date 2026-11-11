@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum
+from datetime import datetime
 
 from a350f_tracker.models import AircraftObservation
 from a350f_tracker.detector.rules import (
@@ -33,15 +34,16 @@ class FlightStateMachine:
         self,
         initial_state: FlightState = FlightState.UNKNOWN,
         confirmation_count: int = CONFIRMATION_COUNT,
-    ) -> None:
+        last_observation: datetime | None = None,
+    ):
         if confirmation_count < 1:
-            raise ValueError("confirmation_count must be >= 1")
+            raise ValueError("confirmation_count must be at least 1")
 
         self.state = initial_state
         self.confirmation_count = confirmation_count
-        self._candidate_state: FlightState | None = None
+        self._candidate_state = None
         self._candidate_count = 0
-        self._last_observation = None
+        self._last_observation = last_observation
 
     def update(
         self,

@@ -142,8 +142,10 @@ def test_poll_ignores_observation_with_unexpected_icao():
     assert repository.saved_observations == []
 
 
-
 def test_initialize_restores_aircraft_state_from_repository():
+    now = datetime.now(timezone.utc)
+    last_observation = now - timedelta(seconds=10)
+
     aircraft = [
         AircraftConfig(
             registration="F-WXLD",
@@ -156,7 +158,12 @@ def test_initialize_restores_aircraft_state_from_repository():
 
     class PersistedStateRepository:
         def get_all_states(self):
-            return {"ABC123": FlightState.AIRBORNE}
+            return {
+                "ABC123": (
+                    FlightState.AIRBORNE,
+                    last_observation,
+                )
+            }
 
     provider = FakeProvider(None)
     repository = PersistedStateRepository()
@@ -176,4 +183,4 @@ def test_initialize_restores_aircraft_state_from_repository():
     assert machine.state == FlightState.AIRBORNE
     assert machine._candidate_state is None
     assert machine._candidate_count == 0
-    assert machine._last_observation is None
+    assert machine._last_observation == last_observation

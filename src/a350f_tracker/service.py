@@ -31,9 +31,10 @@ class TrackerService:
         """Restore aircraft states from SQLite."""
         states = self.repository.get_all_states()
 
-        for icao_hex, state in states.items():
+        for icao_hex, (state, last_observation) in states.items():
             self.machines[icao_hex] = FlightStateMachine(
-                initial_state=state
+                initial_state=state,
+                last_observation=last_observation,
             )
 
     
