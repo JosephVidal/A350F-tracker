@@ -1,5 +1,5 @@
-
 import sqlite3
+import pytest
 
 from a350f_tracker.storage.database import Database
 
@@ -52,3 +52,13 @@ def test_foreign_keys_are_enabled(tmp_path):
         ).fetchone()[0]
 
     assert result == 1
+
+
+def test_connection_is_closed_after_context_manager():
+    database = Database(":memory:")
+
+    with database.connect() as connection:
+        connection.execute("SELECT 1")
+
+    with pytest.raises(sqlite3.ProgrammingError, match="closed database"):
+        connection.execute("SELECT 1")
